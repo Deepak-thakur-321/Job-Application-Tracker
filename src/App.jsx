@@ -13,14 +13,13 @@ import {
   FiXCircle
 } from "react-icons/fi";
 
-
 const App = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [draggedCard, setDraggedCard] = useState(null);
   const [dragOverColumn, setDragOverColumn] = useState(null);
 
-  // ✅ Add Job States
+  // Add Job States
   const [showForm, setShowForm] = useState(false);
   const [newJob, setNewJob] = useState({
     company: '',
@@ -31,54 +30,12 @@ const App = () => {
   });
 
   const [jobs, setJobs] = useState([
-    {
-      id: 1,
-      company: 'Google',
-      role: 'Frontend Developer',
-      dateApplied: '2024-01-15',
-      status: 'applied',
-      salary: '$120k-150k'
-    },
-    {
-      id: 2,
-      company: 'Microsoft',
-      role: 'React Developer',
-      dateApplied: '2024-01-12',
-      status: 'interviewing',
-      salary: '$110k-140k'
-    },
-    {
-      id: 3,
-      company: 'Netflix',
-      role: 'Full Stack Developer',
-      dateApplied: '2024-01-10',
-      status: 'offer',
-      salary: '$130k-160k'
-    },
-    {
-      id: 4,
-      company: 'Apple',
-      role: 'iOS Developer',
-      dateApplied: '2024-01-08',
-      status: 'rejected',
-      salary: '$125k-155k'
-    },
-    {
-      id: 5,
-      company: 'Facebook',
-      role: 'Software Engineer',
-      dateApplied: '2024-01-20',
-      status: 'applied',
-      salary: '$115k-145k'
-    },
-    {
-      id: 6,
-      company: 'Amazon',
-      role: 'Frontend Engineer',
-      dateApplied: '2024-01-18',
-      status: 'interviewing',
-      salary: '$105k-135k'
-    }
+    { id: 1, company: 'Google', role: 'Frontend Developer', dateApplied: '2024-01-15', status: 'applied', salary: '$120k-150k' },
+    { id: 2, company: 'Microsoft', role: 'React Developer', dateApplied: '2024-01-12', status: 'interviewing', salary: '$110k-140k' },
+    { id: 3, company: 'Netflix', role: 'Full Stack Developer', dateApplied: '2024-01-10', status: 'offer', salary: '$130k-160k' },
+    { id: 4, company: 'Apple', role: 'iOS Developer', dateApplied: '2024-01-08', status: 'rejected', salary: '$125k-155k' },
+    { id: 5, company: 'Facebook', role: 'Software Engineer', dateApplied: '2024-01-20', status: 'applied', salary: '$115k-145k' },
+    { id: 6, company: 'Amazon', role: 'Frontend Engineer', dateApplied: '2024-01-18', status: 'interviewing', salary: '$105k-135k' }
   ]);
 
   const columns = {
@@ -93,9 +50,7 @@ const App = () => {
     job.role.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const getJobsByStatus = (status) => {
-    return filteredJobs.filter(job => job.status === status);
-  };
+  const getJobsByStatus = (status) => filteredJobs.filter(job => job.status === status);
 
   const handleDragStart = (e, job) => {
     setDraggedCard(job);
@@ -125,10 +80,7 @@ const App = () => {
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric'
-    });
+    return new Date(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
 
   const getStatusColor = (status) => {
@@ -176,7 +128,6 @@ const App = () => {
     offers: jobs.filter(j => j.status === 'offer').length
   };
 
-  // ✅ Add Job Handler
   const handleAddJob = () => {
     if (!newJob.company || !newJob.role || !newJob.dateApplied) return;
     const jobToAdd = { ...newJob, id: Date.now() };
@@ -188,10 +139,10 @@ const App = () => {
   return (
     <div className="min-h-screen bg-gray-50">
 
-      {/* ✅ Add Job Modal */}
+      {/* Add Job Modal */}
       {showForm && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-40">
-          <div className="bg-white rounded-lg p-6 w-11/12 max-w-md">
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-40 p-4">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md overflow-y-auto max-h-[90vh]">
             <h3 className="text-lg font-bold mb-4">Add New Job</h3>
             <div className="space-y-3">
               <input
@@ -240,6 +191,7 @@ const App = () => {
         </div>
       )}
 
+      {/* Sidebar overlay for mobile */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden"
@@ -247,104 +199,101 @@ const App = () => {
         />
       )}
 
-      {/* Sidebar */}
-      <div className={`fixed left-0 top-0 h-full bg-white shadow-lg transform transition-transform duration-300 z-30 w-64 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
-        <div className="p-6 border-b border-gray-200">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <FiBriefcase className="text-blue-600 mr-3" size={24} />
-              <h1 className="text-xl font-bold text-gray-900">JobTracker</h1>
-            </div>
-            <button
-              onClick={() => setSidebarOpen(false)}
-              className="lg:hidden text-gray-500 hover:text-gray-700"
-            >
-              <FiX size={20} />
-            </button>
+      {/* Sidebar (fixed on lg, drawer on mobile) */}
+      <aside
+        className={`fixed top-0 left-0 h-full bg-white shadow-lg transform transition-transform duration-300 z-30 w-64
+          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
+      >
+        <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+          <div className="flex items-center">
+            <FiBriefcase className="text-blue-600 mr-3" size={24} />
+            <h1 className="text-xl font-bold text-gray-900">JobTracker</h1>
           </div>
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden text-gray-500 hover:text-gray-700"
+          >
+            <FiX size={20} />
+          </button>
         </div>
 
-        <div className="p-6">
-          <div className="space-y-4">
-            <div className="bg-blue-50 rounded-lg p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Total Applications</p>
-                  <p className="text-2xl font-bold text-blue-600">{stats.total}</p>
-                </div>
-                <FiBriefcase className="text-blue-600" size={24} />
-              </div>
-            </div>
-
-            <div className="bg-yellow-50 rounded-lg p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Interviews</p>
-                  <p className="text-2xl font-bold text-yellow-600">{stats.interviewing}</p>
-                </div>
-                <FiUsers className="text-yellow-600" size={24} />
-              </div>
-            </div>
-
-            <div className="bg-green-50 rounded-lg p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Offers</p>
-                  <p className="text-2xl font-bold text-green-600">{stats.offers}</p>
-                </div>
-                <FiTrendingUp className="text-green-600" size={24} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="lg:ml-64">
-        <header className="bg-white shadow-sm border-b border-gray-200">
-          <div className="px-4 sm:px-6 lg:px-8 py-4">
+        <div className="p-6 space-y-4 overflow-y-auto">
+          <div className="bg-blue-50 rounded-lg p-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <button
-                  onClick={() => setSidebarOpen(true)}
-                  className="lg:hidden text-gray-500 hover:text-gray-700 mr-3"
-                >
-                  <FiMenu size={20} />
-                </button>
-                <h2 className="text-2xl font-bold text-gray-900">Job Applications</h2>
+              <div>
+                <p className="text-sm text-gray-600">Total Applications</p>
+                <p className="text-2xl font-bold text-blue-600">{stats.total}</p>
               </div>
+              <FiBriefcase className="text-blue-600" size={24} />
+            </div>
+          </div>
 
-              <div className="flex items-center space-x-4">
-                <div className="relative">
-                  <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
-                  <input
-                    type="text"
-                    placeholder="Search applications..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none w-64"
-                  />
-                </div>
-                <button
-                  onClick={() => setShowForm(true)}
-                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center"
-                >
-                  <FiPlus className="mr-2" size={16} />
-                  Add Job
-                </button>
+          <div className="bg-yellow-50 rounded-lg p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Interviews</p>
+                <p className="text-2xl font-bold text-yellow-600">{stats.interviewing}</p>
               </div>
+              <FiUsers className="text-yellow-600" size={24} />
+            </div>
+          </div>
+
+          <div className="bg-green-50 rounded-lg p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Offers</p>
+                <p className="text-2xl font-bold text-green-600">{stats.offers}</p>
+              </div>
+              <FiTrendingUp className="text-green-600" size={24} />
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main content: on lg screens, reserve space for sidebar with lg:ml-64 */}
+      <div className="min-h-screen lg:ml-64">
+        <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-10">
+          <div className="px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center">
+              <button
+                onClick={() => setSidebarOpen(true)}
+                className="lg:hidden text-gray-500 hover:text-gray-700 mr-3"
+              >
+                <FiMenu size={20} />
+              </button>
+              <h2 className="text-2xl font-bold text-gray-900">Job Applications</h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+              <div className="relative w-full sm:w-auto">
+                <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+                <input
+                  type="text"
+                  placeholder="Search applications..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none w-full sm:w-64"
+                />
+              </div>
+              <button
+                onClick={() => setShowForm(true)}
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center"
+              >
+                <FiPlus className="mr-2" size={16} />
+                Add Job
+              </button>
             </div>
           </div>
         </header>
 
         <main className="p-4 sm:p-6 lg:p-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
             {Object.entries(columns).map(([status, config]) => {
               const jobsInColumn = getJobsByStatus(status);
               const IconComponent = config.icon;
 
               return (
-                <div key={status} className="bg-gray-100 rounded-lg p-4">
+                <div key={status} className="bg-gray-100 rounded-lg p-4 flex flex-col">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center">
                       <div className={`w-3 h-3 rounded-full ${config.color} mr-2`}></div>
@@ -362,7 +311,7 @@ const App = () => {
                     onDragOver={(e) => handleDragOver(e, status)}
                     onDragLeave={handleDragLeave}
                     onDrop={(e) => handleDrop(e, status)}
-                    className={`min-h-96 transition-colors duration-200 rounded-lg p-2 ${dragOverColumn === status ? 'bg-blue-100' : ''}`}
+                    className={`min-h-[16rem] transition-colors duration-200 rounded-lg p-2 flex-1 ${dragOverColumn === status ? 'bg-blue-100' : ''}`}
                   >
                     {jobsInColumn.map((job) => (
                       <JobCard key={job.id} job={job} />
